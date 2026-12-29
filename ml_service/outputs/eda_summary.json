@@ -1,0 +1,120 @@
+{
+  "rows": 500,
+  "columns": 8,
+  "feature_columns": [
+    "GRE Score",
+    "TOEFL Score",
+    "University Rating",
+    "SOP",
+    "LOR",
+    "CGPA",
+    "Research"
+  ],
+  "target_column": "Chance of Admit",
+  "missing_values": {
+    "GRE Score": 0,
+    "TOEFL Score": 0,
+    "University Rating": 0,
+    "SOP": 0,
+    "LOR": 0,
+    "CGPA": 0,
+    "Research": 0,
+    "Chance of Admit": 0
+  },
+  "duplicate_rows": 0,
+  "target_min": 0.34,
+  "target_max": 0.97,
+  "target_mean": 0.7217,
+  "target_std": 0.1411,
+  "correlation_with_target": {
+    "CGPA": 0.8824,
+    "GRE Score": 0.8104,
+    "TOEFL Score": 0.7922,
+    "University Rating": 0.6901,
+    "SOP": 0.6841,
+    "LOR": 0.6454,
+    "Research": 0.5459
+  },
+  "descriptive_stats": {
+    "GRE Score": {
+      "count": 500.0,
+      "mean": 316.472,
+      "std": 11.2951,
+      "min": 290.0,
+      "25%": 308.0,
+      "50%": 317.0,
+      "75%": 325.0,
+      "max": 340.0
+    },
+    "TOEFL Score": {
+      "count": 500.0,
+      "mean": 107.192,
+      "std": 6.0819,
+      "min": 92.0,
+      "25%": 103.0,
+      "50%": 107.0,
+      "75%": 112.0,
+      "max": 120.0
+    },
+    "University Rating": {
+      "count": 500.0,
+      "mean": 3.114,
+      "std": 1.1435,
+      "min": 1.0,
+      "25%": 2.0,
+      "50%": 3.0,
+      "75%": 4.0,
+      "max": 5.0
+    },
+    "SOP": {
+      "count": 500.0,
+      "mean": 3.374,
+      "std": 0.991,
+      "min": 1.0,
+      "25%": 2.5,
+      "50%": 3.5,
+      "75%": 4.0,
+      "max": 5.0
+    },
+    "LOR": {
+      "count": 500.0,
+      "mean": 3.484,
+      "std": 0.9254,
+      "min": 1.0,
+      "25%": 3.0,
+      "50%": 3.5,
+      "75%": 4.0,
+      "max": 5.0
+    },
+    "CGPA": {
+      "count": 500.0,
+      "mean": 8.5764,
+      "std": 0.6048,
+      "min": 6.8,
+      "25%": 8.1275,
+      "50%": 8.56,
+      "75%": 9.04,
+      "max": 9.92
+    },
+    "Research": {
+      "count": 500.0,
+      "mean": 0.56,
+      "std": 0.4969,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 1.0,
+      "75%": 1.0,
+      "max": 1.0
+    },
+    "Chance of Admit": {
+      "count": 500.0,
+      "mean": 0.7217,
+      "std": 0.1411,
+      "min": 0.34,
+      "25%": 0.63,
+      "50%": 0.72,
+      "75%": 0.82,
+      "max": 0.97
+    }
+  }
+}

@@ -29,10 +29,12 @@ from ml_service.app.schemas import ExamCheckRequest, PredictionInput, SopRequest
 from ml_service.exams.checker import SUPPORTED_EXAMS, check_exam_cutoffs, get_exam_metadata
 from ml_service.sop.analyzer import analyze_sop
 
-load_dotenv()
-
 ML_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ML_ROOT.parent
+
+# Load root .env first, then ml_service/.env overrides if present.
+load_dotenv(REPO_ROOT / ".env")
+load_dotenv(ML_ROOT / ".env", override=True)
 
 
 def _resolve_dir(env_name: str, default_path: Path) -> Path:

@@ -1,0 +1,13 @@
+Best Model (Selected by CV RMSE): LASSO
+Model File: lasso.joblib
+Model Type: sklearn_pipeline
+Selection Criterion: Lowest 5-fold CV RMSE on training set
+Dataset: Admission_Predict_Ver1.1.csv (500 rows; train=400, test=100)
+Random Seed: 42
+5-Fold CV RMSE Mean: 0.060009 (+/- 0.007355)
+5-Fold CV MAE Mean:  0.043219
+5-Fold CV R2 Mean:   0.813101
+Held-Out Test MAE:   0.042615
+Held-Out Test RMSE:  0.060832
+Held-Out Test R2:    0.819044
+Best Params:         {"alpha": 0.0005}

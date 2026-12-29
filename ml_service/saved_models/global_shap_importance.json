@@ -1,0 +1,37 @@
+{
+  "model_name": "LASSO",
+  "explainer": "SHAP KernelExplainer (model-agnostic, raw feature space)",
+  "background_samples": 50,
+  "explained_samples": 80,
+  "expected_value": 0.710286,
+  "feature_importance": [
+    {
+      "feature": "CGPA",
+      "mean_abs_shap": 0.051405
+    },
+    {
+      "feature": "GRE Score",
+      "mean_abs_shap": 0.021761
+    },
+    {
+      "feature": "TOEFL Score",
+      "mean_abs_shap": 0.015299
+    },
+    {
+      "feature": "LOR",
+      "mean_abs_shap": 0.012534
+    },
+    {
+      "feature": "Research",
+      "mean_abs_shap": 0.011719
+    },
+    {
+      "feature": "University Rating",
+      "mean_abs_shap": 0.002082
+    },
+    {
+      "feature": "SOP",
+      "mean_abs_shap": 0.0012
+    }
+  ]
+}

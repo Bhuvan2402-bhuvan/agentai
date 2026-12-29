@@ -1,0 +1,130 @@
+{
+  "best_model_name": "LASSO",
+  "best_model_file": "lasso.joblib",
+  "best_model_type": "sklearn_pipeline",
+  "selection_criterion": "Lowest 5-fold CV RMSE on training set (not test score)",
+  "random_state": 42,
+  "test_size": 0.2,
+  "cv_folds": 5,
+  "dataset_rows": 500,
+  "train_rows": 400,
+  "test_rows": 100,
+  "feature_columns": [
+    "GRE Score",
+    "TOEFL Score",
+    "University Rating",
+    "SOP",
+    "LOR",
+    "CGPA",
+    "Research"
+  ],
+  "target_column": "Chance of Admit",
+  "feature_stats": {
+    "GRE Score": {
+      "min": 290.0,
+      "max": 340.0,
+      "mean": 316.7275,
+      "std": 10.9692
+    },
+    "TOEFL Score": {
+      "min": 92.0,
+      "max": 120.0,
+      "mean": 107.335,
+      "std": 6.0914
+    },
+    "University Rating": {
+      "min": 1.0,
+      "max": 5.0,
+      "mean": 3.1125,
+      "std": 1.1459
+    },
+    "SOP": {
+      "min": 1.0,
+      "max": 5.0,
+      "mean": 3.375,
+      "std": 0.9871
+    },
+    "LOR": {
+      "min": 1.5,
+      "max": 5.0,
+      "mean": 3.48,
+      "std": 0.9215
+    },
+    "CGPA": {
+      "min": 6.8,
+      "max": 9.92,
+      "mean": 8.5808,
+      "std": 0.6013
+    },
+    "Research": {
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.555,
+      "std": 0.4976
+    }
+  },
+  "best_model_metrics": {
+    "Model": "LASSO",
+    "CV_RMSE_Mean": 0.060009,
+    "CV_RMSE_Std": 0.007355,
+    "CV_MAE_Mean": 0.043219,
+    "CV_R2_Mean": 0.813101,
+    "Test_MAE": 0.042615,
+    "Test_RMSE": 0.060832,
+    "Test_R2": 0.819044,
+    "Best_Params": "{\"alpha\": 0.0005}",
+    "Selected_By_CV": true
+  },
+  "all_models_files": {
+    "Linear Regression": "linear_regression.joblib",
+    "Decision Tree": "decision_tree.joblib",
+    "Random Forest": "random_forest.joblib",
+    "KNN": "knn.joblib",
+    "SVR": "svr.joblib",
+    "LASSO": "lasso.joblib",
+    "ANN": "ann_model.keras"
+  },
+  "best_params": {
+    "Linear Regression": {
+      "fit_intercept": true
+    },
+    "Decision Tree": {
+      "max_depth": 4,
+      "min_samples_leaf": 4,
+      "min_samples_split": 10
+    },
+    "Random Forest": {
+      "max_depth": 6,
+      "min_samples_leaf": 2,
+      "n_estimators": 200
+    },
+    "KNN": {
+      "n_neighbors": 15,
+      "p": 1,
+      "weights": "distance"
+    },
+    "SVR": {
+      "C": 10.0,
+      "epsilon": 0.05,
+      "gamma": "scale",
+      "kernel": "linear"
+    },
+    "LASSO": {
+      "alpha": 0.0005
+    },
+    "ANN": {
+      "hidden_units": [
+        64,
+        32
+      ],
+      "dropout_rate": 0.1,
+      "learning_rate": 0.001,
+      "l2_reg": 0.0001,
+      "batch_size": 16,
+      "epochs": 99
+    }
+  },
+  "eda_summary_file": "eda_summary.json",
+  "dataset_file": "Admission_Predict_Ver1.1.csv",
+  "has_global_shap": true
+}

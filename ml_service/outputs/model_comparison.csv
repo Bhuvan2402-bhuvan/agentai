@@ -1,0 +1,8 @@
+Model,CV_RMSE_Mean,CV_RMSE_Std,CV_MAE_Mean,CV_R2_Mean,Test_MAE,Test_RMSE,Test_R2,Best_Params,Selected_By_CV
+LASSO,0.060009,0.007355,0.043219,0.813101,0.042615,0.060832,0.819044,"{""alpha"": 0.0005}",True
+Linear Regression,0.060058,0.007326,0.043289,0.812743,0.042723,0.060866,0.818843,"{""fit_intercept"": true}",False
+SVR,0.060179,0.007405,0.043524,0.811924,0.042855,0.061794,0.813276,"{""C"": 10.0, ""epsilon"": 0.05, ""gamma"": ""scale"", ""kernel"": ""linear""}",False
+ANN,0.0622,0.008049,0.046199,0.797531,0.044941,0.0635,0.802824,"{""hidden_units"": [64, 32], ""dropout_rate"": 0.1, ""learning_rate"": 0.001, ""l2_reg"": 0.0001, ""batch_size"": 16, ""epochs"": 99}",False
+Random Forest,0.062506,0.009406,0.044974,0.796319,0.042327,0.064011,0.799635,"{""max_depth"": 6, ""min_samples_leaf"": 2, ""n_estimators"": 200}",False
+KNN,0.06375,0.008225,0.045641,0.788301,0.047034,0.066497,0.78377,"{""n_neighbors"": 15, ""p"": 1, ""weights"": ""distance""}",False
+Decision Tree,0.067619,0.008129,0.049384,0.762605,0.045093,0.067578,0.776686,"{""max_depth"": 4, ""min_samples_leaf"": 4, ""min_samples_split"": 10}",False
