@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { subscribeSlowRequests } from "../services/api";
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [serverWaking, setServerWaking] = useState(false);
+
+  useEffect(() => subscribeSlowRequests(setServerWaking), []);
 
   function handleLogout() {
     logout();
@@ -81,7 +85,15 @@ export default function Layout({ children }) {
         </div>
       </header>
 
-      <main className="main-content">{children}</main>
+      <main className="main-content">
+        {serverWaking && (
+          <div className="notice notice-info" role="status" aria-live="polite" style={{ marginBottom: "1rem" }}>
+            <strong>Waking up server…</strong> Free-tier API or ML services can take up to 60 seconds to
+            start after being idle. Please keep this page open while your request completes.
+          </div>
+        )}
+        {children}
+      </main>
 
       <footer className="site-footer">
         <div className="footer-inner">

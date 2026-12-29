@@ -1,0 +1,348 @@
+{
+  "info": {
+    "name": "AdmitAI API Collection",
+    "description": "Complete Express gateway API collection for AdmitAI (YD Solution). The browser and Postman talk only to Express; Express authenticates with FastAPI using X-Internal-API-Key.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "predictionId", "value": "" },
+    { "key": "sopAnalysisId", "value": "" },
+    { "key": "reportId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "API & ML Health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.token) pm.collectionVariables.set('token', j.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Student\",\n  \"email\": \"student.sample@admitai.local\",\n  \"password\": \"StrongPass!2026\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.token) pm.collectionVariables.set('token', j.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/profile"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetMajor\": \"M.S. Computer Science\",\n  \"targetIntake\": \"Fall 2027\",\n  \"greScore\": 320,\n  \"toeflScore\": 110,\n  \"universityRating\": 4,\n  \"sop\": 4.0,\n  \"lor\": 4.0,\n  \"cgpa\": 8.75,\n  \"research\": 1\n}"
+            },
+            "url": "{{baseUrl}}/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Predictions & SHAP",
+      "item": [
+        {
+          "name": "Create Prediction (+ SHAP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.prediction && j.prediction._id) pm.collectionVariables.set('predictionId', j.prediction._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"greScore\": 320,\n  \"toeflScore\": 110,\n  \"universityRating\": 4,\n  \"sop\": 4.0,\n  \"lor\": 4.0,\n  \"cgpa\": 8.75,\n  \"research\": 1,\n  \"sopSource\": \"manual\",\n  \"notes\": \"Postman evaluation\"\n}"
+            },
+            "url": "{{baseUrl}}/predictions"
+          }
+        },
+        {
+          "name": "List History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/predictions?page=1&limit=25"
+          }
+        },
+        {
+          "name": "Get Prediction by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/predictions/{{predictionId}}"
+          }
+        },
+        {
+          "name": "Delete Prediction",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/predictions/{{predictionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SOP Analyzer",
+      "item": [
+        {
+          "name": "Analyze SOP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.record && j.record._id) pm.collectionVariables.set('sopAnalysisId', j.record._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Graduate SOP Draft\",\n  \"text\": \"My undergraduate bachelor degree in Computer Science gave me strong coursework and CGPA. During my research lab thesis project and internship, I built an applied machine learning pipeline. My short-term career goal is applied research, and this university program and faculty align with my specialization interests.\",\n  \"save\": true\n}"
+            },
+            "url": "{{baseUrl}}/sop/analyze"
+          }
+        },
+        {
+          "name": "SOP History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/sop/history"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Official Exam Cutoffs",
+      "item": [
+        {
+          "name": "Exam Metadata",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/exams/meta"
+          }
+        },
+        {
+          "name": "Check Exam Cutoffs",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exam\": \"EAPCET\",\n  \"rank_or_score\": 12000,\n  \"metric_mode\": \"rank\"\n}"
+            },
+            "url": "{{baseUrl}}/exams/check"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Models",
+      "item": [
+        {
+          "name": "Model Comparison Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/models"
+          }
+        },
+        {
+          "name": "Model Comparison Chart PNG",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/models/charts/model_comparison.png"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "List Reports",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/reports"
+          }
+        },
+        {
+          "name": "Create Report Snapshot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.report && j.report._id) pm.collectionVariables.set('reportId', j.report._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Comprehensive Admission Report\",\n  \"reportType\": \"comprehensive\",\n  \"predictionId\": \"{{predictionId}}\",\n  \"sopAnalysisId\": \"{{sopAnalysisId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/reports"
+          }
+        },
+        {
+          "name": "Get Report by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          }
+        },
+        {
+          "name": "Delete Report",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Admin Overview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/overview"
+          }
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/users"
+          }
+        },
+        {
+          "name": "Update User Role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"user\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/users/REPLACE_USER_ID/role"
+          }
+        }
+      ]
+    }
+  ]
+}

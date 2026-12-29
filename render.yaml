@@ -1,0 +1,56 @@
+# Render Blueprint for AdmitAI (Free Tier)
+# Connect your PRIVATE GitHub repository in Render, then set all sync:false secrets
+# in the Render dashboard. Never commit real credentials to this file.
+
+services:
+  - type: web
+    name: admitai-ml
+    runtime: python
+    plan: free
+    rootDir: .
+    buildCommand: pip install --upgrade pip && pip install -r ml_service/requirements-serve.txt
+    startCommand: uvicorn ml_service.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.15
+      - key: ML_REQUIRE_API_KEY
+        value: "true"
+      - key: ML_SERVICE_API_KEY
+        sync: false
+      - key: SAVED_MODELS_DIR
+        value: ml_service/saved_models
+      - key: OUTPUTS_DIR
+        value: ml_service/outputs
+      - key: CUTOFFS_DIR
+        value: ml_service/data/cutoffs
+      - key: ML_CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: admitai-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: JWT_ISSUER
+        value: admitai
+      - key: ML_SERVICE_URL
+        sync: false
+      - key: ML_SERVICE_API_KEY
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false

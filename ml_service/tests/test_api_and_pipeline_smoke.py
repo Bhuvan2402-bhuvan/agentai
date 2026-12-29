@@ -27,15 +27,25 @@ def test_real_dataset_missing_raises_file_not_found(tmp_path: Path) -> None:
         load_and_clean_dataset(tmp_path / "Admission_Predict_Ver1.1.csv")
 
 
-def test_api_endpoints_without_trained_artifacts() -> None:
+def test_api_endpoints_without_trained_artifacts(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ML_SERVICE_API_KEY", "test-internal-shared-secret-key-123456")
+    monkeypatch.setenv("ML_REQUIRE_API_KEY", "true")
+    headers = {"X-Internal-API-Key": "test-internal-shared-secret-key-123456"}
     client = TestClient(app)
 
     r_health = client.get("/health")
     assert r_health.status_code == 200
     assert r_health.json()["status"] == "ok"
+    assert r_health.json()["auth_enforced"] is True
+
+    # Missing or invalid shared secret rejected with 401
+    assert client.post("/sop", json={"text": "x" * 30}).status_code == 401
+    assert client.get("/models", headers={"X-Internal-API-Key": "wrong-key"}).status_code == 401
+    assert client.post("/exams/check", json={"exam": "EAPCET"}).status_code == 401
 
     r_sop = client.post(
         "/sop",
+        headers=headers,
         json={
             "text": (
                 "My undergraduate degree in engineering gave me strong coursework and GPA. "
@@ -48,13 +58,14 @@ def test_api_endpoints_without_trained_artifacts() -> None:
     assert r_sop.status_code == 200
     assert r_sop.json()["advisory"] is True
 
-    r_exam = client.post("/exams/check", json={"exam": "EAPCET", "rank_or_score": 5000})
+    r_exam = client.post("/exams/check", headers=headers, json={"exam": "EAPCET", "rank_or_score": 5000})
     assert r_exam.status_code == 200
     assert "Official data not available" in r_exam.json()["message"]
 
     # Input validation check: invalid GRE score rejected
     r_bad = client.post(
         "/predict",
+        headers=headers,
         json={
             "gre_score": 999,
             "toefl_score": 110,
@@ -70,6 +81,7 @@ def test_api_endpoints_without_trained_artifacts() -> None:
     # Input validation check: non-half-step SOP rejected
     r_bad_step = client.post(
         "/predict",
+        headers=headers,
         json={
             "gre_score": 320,
             "toefl_score": 110,
@@ -83,7 +95,7 @@ def test_api_endpoints_without_trained_artifacts() -> None:
     assert r_bad_step.status_code == 422
 
     # Path traversal blocked on chart endpoint
-    r_trav = client.get("/models/charts/..%2Fsaved_models%2Fmodel_metadata.json")
+    r_trav = client.get("/models/charts/..%2Fsaved_models%2Fmodel_metadata.json", headers=headers)
     assert r_trav.status_code in (404, 400)
 
 

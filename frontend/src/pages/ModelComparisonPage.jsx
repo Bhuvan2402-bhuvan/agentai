@@ -124,14 +124,14 @@ export default function ModelComparisonPage() {
           <div className="card-header">
             <h2 style={{ margin: 0 }}>RMSE Comparison (Lower is Better)</h2>
           </div>
-          <div style={{ width: "100%", height: 300 }}>
+          <div style={{ width: "100%", height: 320 }}>
             <ResponsiveContainer>
-              <BarChart data={models} margin={{ top: 10, right: 16, left: 0, bottom: 30 }}>
+              <BarChart data={models} margin={{ top: 8, right: 16, left: 0, bottom: 52 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e6ec" />
-                <XAxis dataKey="Model" angle={-20} textAnchor="end" interval={0} tick={{ fontSize: 11 }} />
+                <XAxis dataKey="Model" angle={-22} textAnchor="end" interval={0} tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Legend />
+                <Legend verticalAlign="top" height={30} />
                 <Bar dataKey="CV_RMSE_Mean" name="5-Fold CV RMSE" fill="#14284b" />
                 <Bar dataKey="Test_RMSE" name="Test RMSE" fill="#5e81a8" />
               </BarChart>

@@ -15,12 +15,13 @@ Endpoints:
 
 from __future__ import annotations
 
+import hmac
 import os
 from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
@@ -77,6 +78,35 @@ app.add_middleware(
 )
 
 
+def _get_api_key() -> str:
+    return os.getenv("ML_SERVICE_API_KEY", "").strip()
+
+
+def _require_api_key_enabled() -> bool:
+    return os.getenv("ML_REQUIRE_API_KEY", "true").strip().lower() in ("1", "true", "yes")
+
+
+def verify_internal_api_key(
+    x_internal_api_key: str | None = Header(default=None, alias="X-Internal-API-Key"),
+) -> None:
+    """Authenticate internal Express -> FastAPI requests using constant-time comparison."""
+    expected = _get_api_key()
+    required = _require_api_key_enabled()
+
+    if required and not expected:
+        raise HTTPException(
+            status_code=503,
+            detail="ML service misconfigured: ML_SERVICE_API_KEY is required.",
+        )
+    if not expected:
+        return
+    if not x_internal_api_key or not hmac.compare_digest(x_internal_api_key, expected):
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized: valid X-Internal-API-Key header required.",
+        )
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
     exam_meta = get_exam_metadata(CUTOFFS_DIR)
@@ -84,13 +114,14 @@ def health() -> dict[str, Any]:
         "status": "ok",
         "service": "admitai-ml-service",
         "models_ready": runtime.is_ready(),
+        "auth_enforced": bool(_get_api_key()) or _require_api_key_enabled(),
         "cutoffs_available": exam_meta["has_official_data"],
         "cutoff_records": exam_meta["total_records"],
         "supported_exams": list(SUPPORTED_EXAMS),
     }
 
 
-@app.post("/predict")
+@app.post("/predict", dependencies=[Depends(verify_internal_api_key)])
 def predict(payload: PredictionInput) -> dict[str, Any]:
     try:
         return runtime.predict(payload.to_feature_dict())
@@ -100,7 +131,7 @@ def predict(payload: PredictionInput) -> dict[str, Any]:
         raise HTTPException(status_code=500, detail="Prediction failed due to an internal model error.") from exc
 
 
-@app.post("/explain")
+@app.post("/explain", dependencies=[Depends(verify_internal_api_key)])
 def explain(payload: PredictionInput) -> dict[str, Any]:
     try:
         return runtime.explain(payload.to_feature_dict())
@@ -110,7 +141,7 @@ def explain(payload: PredictionInput) -> dict[str, Any]:
         raise HTTPException(status_code=500, detail="SHAP explanation failed due to an internal error.") from exc
 
 
-@app.post("/sop")
+@app.post("/sop", dependencies=[Depends(verify_internal_api_key)])
 def sop(payload: SopRequest) -> dict[str, Any]:
     try:
         return analyze_sop(payload.text)
@@ -118,12 +149,12 @@ def sop(payload: SopRequest) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@app.get("/exams/meta")
+@app.get("/exams/meta", dependencies=[Depends(verify_internal_api_key)])
 def exams_meta() -> dict[str, Any]:
     return get_exam_metadata(CUTOFFS_DIR)
 
 
-@app.get("/exams/check")
+@app.get("/exams/check", dependencies=[Depends(verify_internal_api_key)])
 def exams_check_get(
     exam: str = Query(..., description="EAMCET, EAPCET, NEET, or PGCET"),
     rank_or_score: float | None = Query(default=None, ge=0, le=5000000),
@@ -154,7 +185,7 @@ def exams_check_get(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@app.post("/exams/check")
+@app.post("/exams/check", dependencies=[Depends(verify_internal_api_key)])
 def exams_check_post(payload: ExamCheckRequest) -> dict[str, Any]:
     try:
         return check_exam_cutoffs(
@@ -174,12 +205,12 @@ def exams_check_post(payload: ExamCheckRequest) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@app.get("/models")
+@app.get("/models", dependencies=[Depends(verify_internal_api_key)])
 def models() -> dict[str, Any]:
     return runtime.get_models_summary()
 
 
-@app.get("/models/charts/{chart_name}")
+@app.get("/models/charts/{chart_name}", dependencies=[Depends(verify_internal_api_key)])
 def model_chart(chart_name: str) -> FileResponse:
     # Strict allowlist prevents any path traversal attempt.
     if chart_name not in ALLOWED_CHARTS:

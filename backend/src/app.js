@@ -36,7 +36,9 @@ app.use(
       if (!origin || config.allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(new Error("Origin not allowed by CORS policy."));
+      const corsErr = new Error("Origin not allowed by CORS policy.");
+      corsErr.status = 403;
+      return callback(corsErr);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
