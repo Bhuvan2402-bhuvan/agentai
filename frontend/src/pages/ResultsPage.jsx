@@ -134,7 +134,7 @@ export default function ResultsPage() {
                   <YAxis type="category" dataKey="feature" width={118} tick={{ fontSize: 12 }} />
                   <Tooltip formatter={(val) => [`${val >= 0 ? "+" : ""}${val} pp`, "SHAP impact"]} />
                   <ReferenceLine x={0} stroke="#4e5968" />
-                  <Bar dataKey="impact" radius={[0, 3, 3, 0]}>
+                  <Bar dataKey="impact" radius={[0, 3, 3, 0]} isAnimationActive={false}>
                     {localData.map((entry) => (
                       <Cell
                         key={entry.feature}
@@ -166,7 +166,7 @@ export default function ResultsPage() {
                   <XAxis type="number" unit=" pp" tick={{ fontSize: 12 }} />
                   <YAxis type="category" dataKey="feature" width={118} tick={{ fontSize: 12 }} />
                   <Tooltip formatter={(val) => [`${val} pp`, "Mean |SHAP|"]} />
-                  <Bar dataKey="importance" fill="#14284b" radius={[0, 3, 3, 0]} />
+                  <Bar dataKey="importance" fill="#14284b" radius={[0, 3, 3, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

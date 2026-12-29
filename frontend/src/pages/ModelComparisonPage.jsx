@@ -132,8 +132,8 @@ export default function ModelComparisonPage() {
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend verticalAlign="top" height={30} />
-                <Bar dataKey="CV_RMSE_Mean" name="5-Fold CV RMSE" fill="#14284b" />
-                <Bar dataKey="Test_RMSE" name="Test RMSE" fill="#5e81a8" />
+                <Bar dataKey="CV_RMSE_Mean" name="5-Fold CV RMSE" fill="#14284b" isAnimationActive={false} />
+                <Bar dataKey="Test_RMSE" name="Test RMSE" fill="#5e81a8" isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -151,7 +151,7 @@ export default function ModelComparisonPage() {
                   <XAxis type="number" unit=" pp" tick={{ fontSize: 11 }} />
                   <YAxis type="category" dataKey="feature" width={118} tick={{ fontSize: 11 }} />
                   <Tooltip formatter={(val) => [`${val} pp`, "Mean |SHAP|"]} />
-                  <Bar dataKey="meanAbsShapPp" name="Mean |SHAP| (pp)" fill="#2f5e9e" />
+                  <Bar dataKey="meanAbsShapPp" name="Mean |SHAP| (pp)" fill="#2f5e9e" isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
