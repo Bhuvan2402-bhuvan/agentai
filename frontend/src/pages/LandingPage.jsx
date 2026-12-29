@@ -10,7 +10,7 @@ export default function LandingPage() {
       <section className="hero" aria-labelledby="hero-heading">
         <div>
           <div className="hero-eyebrow">YD Solution • Final-Year Project Portal</div>
-          <h1 id="hero-heading">Structured admission guidance backed by transparent ML and official cutoffs.</h1>
+          <h1 id="hero-heading">Structured admission guidance backed by transparent ML and SOP review.</h1>
           <p className="page-subtitle" style={{ marginBottom: "1.35rem", fontSize: "1rem" }}>
             AdmitAI combines seven cross-validated regression models, model-agnostic SHAP
             explanations, a local rule-based Statement of Purpose reviewer, and a separate
