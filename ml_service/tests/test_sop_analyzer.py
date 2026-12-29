@@ -46,3 +46,50 @@ def test_short_sop_flags_length_and_placeholder() -> None:
 def test_empty_sop_raises_value_error() -> None:
     with pytest.raises(ValueError):
         analyze_sop("   \n\t  ")
+
+
+def test_short_keyword_stuffed_sop_is_capped_at_2_0() -> None:
+    stuffed = (
+        "Undergraduate bachelor degree coursework GPA CGPA honors academic major foundation "
+        "mathematics computer science engineering. "
+        "Research project thesis publication published paper lab experiment dataset capstone internship "
+        "built developed implemented analysis. "
+        "Short-term long-term career goal objective future industry academia impact contribute leadership vision. "
+        "University program professor faculty department track specialization elective align graduate study master phd."
+    )
+    res = analyze_sop(stuffed)
+    assert res["metrics"]["word_count"] < 150
+    assert res["rating_cap_applied"] is True
+    assert res["rating_cap_value"] == 2.0
+    assert res["sop_rating"] == 2.0
+    assert res["uncapped_rating"] > 2.0
+    assert "capped at 2.0 / 5.0" in res["rating_cap_reason"]
+
+
+def test_150_to_249_word_sop_capped_at_3_0() -> None:
+    body = (
+        "During my undergraduate bachelor degree in Computer Science and Engineering, my coursework "
+        "in mathematics, algorithms, and systems gave me a strong academic foundation with a high CGPA. "
+        "I joined our research laboratory and built a thesis capstone project during my internship, "
+        "producing a published paper and detailed dataset analysis. "
+        "My short-term career goal is applied machine learning engineering, and my long-term objective "
+        "is research leadership with measurable impact in academia and industry. "
+        "This graduate university program, curriculum, electives, and faculty research align closely "
+        "with my specialization interests and vision for graduate study. "
+    )
+    # Repeat cleanly to land around ~190 words
+    draft = "\n\n".join([body.strip(), body.strip()])
+    res = analyze_sop(draft)
+    assert 150 <= res["metrics"]["word_count"] < 250
+    assert res["rating_cap_value"] == 3.0
+    assert res["sop_rating"] <= 3.0
+
+
+def test_full_length_strong_sop_is_uncapped() -> None:
+    # Build a ~520 word well-structured draft using 4 repeats of STRONG_SOP (~170w * 3 = ~510w)
+    long_sop = "\n\n".join(STRONG_SOP.strip().split("\n\n") * 3)
+    res = analyze_sop(long_sop)
+    assert res["metrics"]["word_count"] >= 350
+    assert res["rating_cap_applied"] is False
+    assert res["rating_cap_value"] is None
+    assert res["sop_rating"] >= 4.0

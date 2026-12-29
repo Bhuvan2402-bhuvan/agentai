@@ -16,6 +16,13 @@ ADVISORY_NOTE = (
     "before running an admission estimate."
 )
 
+LENGTH_RULES_SUMMARY = (
+    "Minimum length caps: under 150 words is capped at 2.0 / 5.0; "
+    "150–249 words is capped at 3.0 / 5.0; "
+    "250–349 words is capped at 3.5 / 5.0. "
+    "Drafts of 500–1,000 words qualify for full length points."
+)
+
 SECTION_KEYWORDS: dict[str, tuple[str, ...]] = {
     "academic_background": (
         "undergraduate", "bachelor", "degree", "coursework", "gpa", "cgpa",
@@ -198,7 +205,33 @@ def analyze_sop(text: str) -> dict[str, Any]:
 
     raw_score = length_score + structure_score + completeness_total  # 0..100
     # Transparent linear mapping from 0..100 to 1.0..5.0 rounded to 0.5 steps.
-    sop_rating = _round_half(1.0 + (raw_score / 100.0) * 4.0)
+    uncapped_rating = _round_half(1.0 + (raw_score / 100.0) * 4.0)
+
+    # Hard length caps prevent short, keyword-stuffed drafts from receiving inflated ratings.
+    rating_cap: float | None = None
+    rating_cap_reason: str | None = None
+    if word_count < 150:
+        rating_cap = 2.0
+        rating_cap_reason = (
+            f"Draft is {word_count} words (under 150 words), so the advisory rating is capped at 2.0 / 5.0."
+        )
+    elif word_count < 250:
+        rating_cap = 3.0
+        rating_cap_reason = (
+            f"Draft is {word_count} words (150–249 words), so the advisory rating is capped at 3.0 / 5.0."
+        )
+    elif word_count < 350:
+        rating_cap = 3.5
+        rating_cap_reason = (
+            f"Draft is {word_count} words (250–349 words), so the advisory rating is capped at 3.5 / 5.0."
+        )
+
+    rating_cap_applied = False
+    sop_rating = uncapped_rating
+    if rating_cap is not None and uncapped_rating > rating_cap:
+        sop_rating = rating_cap
+        rating_cap_applied = True
+        weaknesses.insert(0, rating_cap_reason)
 
     if not strengths:
         strengths.append("Draft submitted successfully and evaluated against local structural rules.")
@@ -209,7 +242,12 @@ def analyze_sop(text: str) -> dict[str, Any]:
         "advisory": True,
         "advisory_label": "Advisory Rating (Rule-Based)",
         "advisory_note": ADVISORY_NOTE,
+        "length_rules_summary": LENGTH_RULES_SUMMARY,
         "sop_rating": sop_rating,
+        "uncapped_rating": uncapped_rating,
+        "rating_cap_applied": rating_cap_applied,
+        "rating_cap_value": rating_cap,
+        "rating_cap_reason": rating_cap_reason,
         "score_out_of_100": int(raw_score),
         "metrics": {
             "word_count": word_count,

@@ -56,7 +56,7 @@ export default function SopAnalyzerPage() {
 
       {error && <div className="notice notice-danger">{error}</div>}
 
-      <div className="grid-2" style={{ gridTemplateColumns: "1.2fr 1fr", alignItems: "start" }}>
+      <div className="grid-split-sop">
         <section className="card">
           <form onSubmit={handleSubmit} className="stack">
             <div className="form-field">
@@ -80,7 +80,10 @@ export default function SopAnalyzerPage() {
                 value={text}
                 onChange={(e) => setText(e.target.value)}
               />
-              <span className="field-hint">Live word count: {wordCount} words</span>
+              <span className="field-hint">
+                Live word count: {wordCount} words. Minimum length caps: under 150 words → max 2.0 / 5.0;
+                150–249 words → max 3.0 / 5.0; 250–349 words → max 3.5 / 5.0.
+              </span>
             </div>
 
             <div className="row">
@@ -119,15 +122,27 @@ export default function SopAnalyzerPage() {
                 <div>
                   <div className="stat-label">Advisory SOP Rating</div>
                   <div className="stat-value">{Number(analysis.sop_rating).toFixed(1)} / 5.0</div>
-                  <div className="stat-hint">Rule score: {analysis.score_out_of_100} / 100</div>
+                  <div className="stat-hint">
+                    Rule score: {analysis.score_out_of_100} / 100
+                    {analysis.rating_cap_applied && (
+                      <> (uncapped {Number(analysis.uncapped_rating).toFixed(1)} — length cap applied)</>
+                    )}
+                  </div>
                 </div>
                 <button type="button" className="btn btn-secondary btn-sm" onClick={applyToPredictor}>
                   Use Rating in Predictor
                 </button>
               </div>
 
+              {analysis.rating_cap_applied && (
+                <div className="notice notice-danger" style={{ fontSize: "0.85rem" }}>
+                  <strong>Length cap applied:</strong> {analysis.rating_cap_reason}
+                </div>
+              )}
+
               <div className="notice notice-warning" style={{ fontSize: "0.84rem" }}>
                 {analysis.advisory_note}
+                {analysis.length_rules_summary ? ` ${analysis.length_rules_summary}` : ""}
               </div>
 
               <div className="table-wrap">

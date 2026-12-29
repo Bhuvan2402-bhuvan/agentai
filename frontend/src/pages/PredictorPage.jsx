@@ -77,7 +77,7 @@ export default function PredictorPage() {
 
       {error && <div className="notice notice-danger">{error}</div>}
 
-      <div className="grid-2" style={{ gridTemplateColumns: "1.6fr 1fr", alignItems: "start" }}>
+      <div className="grid-split-predictor">
         <section className="card">
           <form onSubmit={handleSubmit} className="form-grid">
             <div className="form-field">

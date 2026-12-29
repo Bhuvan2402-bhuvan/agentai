@@ -64,9 +64,9 @@ export default function ExamCheckerPage() {
 
       {meta && !meta.has_official_data && (
         <div className="notice notice-warning">
-          <strong>Official data not available.</strong> No verified cutoff CSV files are currently loaded in{" "}
-          <code>ml_service/data/cutoffs/</code>. Place official CSV files matching the required columns
-          (<code>exam, institution, course, category, gender, round, year, cutoff, source_url</code>) to enable lookups.
+          <strong>Official data not available.</strong> Official counselling cutoff records for
+          EAMCET/EAPCET, NEET, and PGCET have not been published here yet. No estimated or mock
+          cutoffs are shown.
         </div>
       )}
 

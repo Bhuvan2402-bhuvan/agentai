@@ -148,9 +148,8 @@ def check_exam_cutoffs(
             "data_available": False,
             "message": NO_DATA_MESSAGE,
             "note": (
-                "This lookup reads only verified official CSV files placed in "
-                "ml_service/data/cutoffs/. No cutoff records are fabricated or estimated, "
-                "and the ML admission model is never used for this exam checker."
+                "Official counselling cutoff records for this exam have not been published "
+                "in AdmitAI yet. Please check back later or consult the official counselling portal."
             ),
             "files_loaded": files_loaded,
             "total_matches": 0,
@@ -186,8 +185,8 @@ def check_exam_cutoffs(
             "data_available": False,
             "message": NO_DATA_MESSAGE,
             "note": (
-                "No official cutoff records matched your filters in ml_service/data/cutoffs/. "
-                "Try broadening filters or adding verified official CSV data."
+                "No official cutoff records matched your selected filters. "
+                "Try clearing one or more optional filters and searching again."
             ),
             "files_loaded": files_loaded,
             "total_matches": 0,
