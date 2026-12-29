@@ -1,67 +1,89 @@
 # AdmitAI Free-Tier Deployment Guide
 
-> **Repository Privacy:** Keep the GitHub repository **Private**. Never commit `.env` or any MongoDB URI, `JWT_SECRET`, or `ML_SERVICE_API_KEY`.
+> **Repository Privacy:** Keep the GitHub repository **Private**. Never commit `.env`, MongoDB URIs, `JWT_SECRET`, `ML_SERVICE_API_KEY`, or admin passwords.
 
-## Architecture
-- **Frontend (`frontend/`):** React + Vite static site hosted on **Vercel** (Hobby free tier)
-- **Backend (`backend/`):** Node.js/Express API hosted on **Render** (Free Web Service)
-- **ML Service (`ml_service/`):** FastAPI inference service hosted on **Render** (Free Web Service, installing slim `ml_service/requirements-serve.txt` — no TensorFlow!)
-- **Database:** **MongoDB Atlas** (Free M0 cluster)
+## Production Security Checklist (Use Brand-New Secrets!)
+Do **not** reuse values from your local `f:\admit ai\.env`. Generate **brand-new** production secrets locally and paste them **only** into your Render / Vercel dashboards:
 
-## Measured Free-Tier Limits & Runtime Fit
-- **Render Free Web Service:** 512 MB RAM, 0.1 CPU, spins down after 15 min idle (~50–60s cold start).
-- **Measured `ml_service` RAM (`requirements-serve.txt`, serving `LASSO`):** verified well under 512 MB (full metrics in handover notes).
-- **Internal Auth:** Express authenticates every request to FastAPI via the `X-Internal-API-Key` header (`ML_SERVICE_API_KEY`). FastAPI rejects missing or invalid keys with HTTP `401`.
-- **Cold-Start Handling:** Express retries idempotent `GET` calls once with 65–90s timeouts; the React UI displays a *"Waking up server…"* status banner after 3.5s.
+```powershell
+# 1. Production JWT_SECRET (48 bytes hex)
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
-## Step 1: Push to a Private GitHub Repository
-1. Create a **Private** repository on GitHub (do **not** initialize with README/.gitignore).
-2. Push your local commits:
+# 2. Production ML_SERVICE_API_KEY (32 bytes hex — identical in BOTH Render services)
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+# 3. Brand-new production Admin password (never share in chat or commit)
+node -e "console.log('Adm!' + require('crypto').randomBytes(14).toString('hex'))"
+```
+
+## Architecture & Free-Tier Limits
+| Tier | Provider | Free Limit (Checked Dec 2026) | Notes |
+|---|---|---|---|
+| Frontend (`frontend/`) | **Vercel Hobby** | Static Vite SPA hosting | `frontend/vercel.json` rewrites SPA routes to `index.html`. |
+| Express API (`backend/`) | **Render Free Web Service** | 512 MB RAM, 0.1 CPU | Spins down after 15 min idle (~50–60s cold start). |
+| FastAPI ML (`ml_service/`) | **Render Free Web Service** | 512 MB RAM, 0.1 CPU | Installs slim `requirements-serve.txt` (no TensorFlow); measured RSS **`209.9 MB`** after `/explain`. |
+| Database | **MongoDB Atlas M0** | Free shared cluster | Restrict/manage Network Access & DB users in Atlas console. |
+
+**Cold-start handling already built in:**
+- Express (`backend/src/services/mlClient.js`): 75s `/predict`, 90s `/explain`, 65s other routes, 1 retry on transient GET wake-up errors (`502/503/504`).
+- React UI (`frontend/src/services/api.js` + `Layout.jsx`): 95s/70s `AbortController` timeouts + *"Waking up server…"* banner after `3.5s`.
+
+---
+
+## Steps Requiring Your Login
+
+### Step 1 — GitHub (Requires your GitHub login)
+1. Sign in to GitHub and create a **new empty Private repository** (do not add README, `.gitignore`, or license).
+2. Run locally:
    ```powershell
-   git remote add origin https://github.com/<your-org-or-user>/<private-repo>.git
+   cd "f:\admit ai"
+   git remote add origin https://github.com/<your-username-or-org>/<private-repo>.git
    git branch -M main
    git push -u origin main
    ```
-3. Verify `.env` is NOT present on GitHub.
+3. Confirm `.env` is **not** visible in the GitHub file tree.
 
-## Step 2: MongoDB Atlas Setup
-1. Open your Atlas cluster → **Network Access** → allow `0.0.0.0/0` (Render free tier uses dynamic outbound IPs) or your specific outbound IP list if upgrading later.
-2. Keep your database user strong and store the connection string only in Render environment variables (`MONGODB_URI`).
+### Step 2 — MongoDB Atlas (Requires your Atlas login)
+1. Open **Database Access** → create or confirm a strong least-privilege database user (`readWrite` on `admitai`).
+2. Open **Network Access** → allow `0.0.0.0/0` (needed because Render free tier uses dynamic outbound IPs).
+3. Copy your `mongodb+srv://...` URI (targeting `/admitai`).
 
-## Step 3: Deploy Backend & ML Service on Render
-Option A — **Blueprint (`render.yaml`)**:
-1. In Render Dashboard → **New → Blueprint** → connect your private GitHub repository.
-2. Render creates `admitai-ml` and `admitai-api` from [`render.yaml`](../render.yaml).
-3. Generate two strong secrets locally:
-   ```powershell
-   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"   # JWT_SECRET
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # ML_SERVICE_API_KEY
-   ```
-4. Set environment variables in Render Dashboard:
+### Step 3 — Render (Requires your Render login)
+1. Sign in to Render → **New → Blueprint** → authorize access to **only** your private GitHub repository.
+2. Render reads [`render.yaml`](../render.yaml) and creates **`admitai-ml`** and **`admitai-api`**.
+3. Set these `sync: false` environment variables in Render Dashboard:
    - **`admitai-ml`:**
      - `ML_REQUIRE_API_KEY` = `true`
-     - `ML_SERVICE_API_KEY` = `<shared secret>`
+     - `ML_SERVICE_API_KEY` = `<NEW production ML_SERVICE_API_KEY>`
      - `ML_CORS_ORIGINS` = `https://<admitai-api>.onrender.com`
    - **`admitai-api`:**
-     - `MONGODB_URI` = `<Atlas URI with /admitai>`
-     - `JWT_SECRET` = `<48-byte hex secret>`
+     - `MONGODB_URI` = `<Atlas URI ending with /admitai>`
+     - `JWT_SECRET` = `<NEW production JWT_SECRET>`
      - `ML_SERVICE_URL` = `https://<admitai-ml>.onrender.com`
-     - `ML_SERVICE_API_KEY` = `<exact same shared secret>`
-     - `CLIENT_ORIGIN` = `https://<your-app>.vercel.app`
-     - `CORS_ALLOWED_ORIGINS` = `https://<your-app>.vercel.app`
+     - `ML_SERVICE_API_KEY` = `<EXACT SAME NEW production ML_SERVICE_API_KEY>`
+     - `CLIENT_ORIGIN` = `https://<your-vercel-app>.vercel.app` (update after Step 4)
+     - `CORS_ALLOWED_ORIGINS` = `https://<your-vercel-app>.vercel.app` (update after Step 4)
+4. Wait until both services report **Live** and health checks pass (`/health` and `/api/health`).
 
-## Step 4: Deploy Frontend on Vercel
-1. In Vercel Dashboard → **Add New Project** → import your private GitHub repository.
+### Step 4 — Vercel (Requires your Vercel login)
+1. Sign in to Vercel → **Add New → Project** → import your private GitHub repository.
 2. Set **Root Directory** to `frontend`.
-3. Framework Preset: **Vite** (Build: `npm run build`, Output: `dist`).
+3. Confirm **Framework Preset: Vite**, Build Command: `npm run build`, Output Directory: `dist`.
 4. Add Environment Variable:
    - `VITE_API_BASE_URL` = `https://<admitai-api>.onrender.com/api`
-5. [`frontend/vercel.json`](../frontend/vercel.json) handles SPA route rewrites so refreshing nested routes works cleanly.
+5. Deploy, copy your `https://<your-vercel-app>.vercel.app` URL, then update `CLIENT_ORIGIN` and `CORS_ALLOWED_ORIGINS` on Render (`admitai-api`) and trigger a redeploy.
 
-## Step 5: Seed Admin Account (One-Time)
-From your local machine pointing at Atlas:
+### Step 5 — Create Production Admin Account (One-Time, Local PowerShell)
+Do not leave the admin password in Render or Git:
 ```powershell
-cd backend
+cd "f:\admit ai\backend"
+$env:MONGODB_URI="<your production Atlas URI>"
+$env:SEED_ADMIN_EMAIL="admin@<your-domain-or-org>"
+$env:SEED_ADMIN_PASSWORD="<NEW production admin password>"
 npm run seed:admin
+Remove-Item Env:MONGODB_URI, Env:SEED_ADMIN_PASSWORD
 ```
-Then remove or rotate `SEED_ADMIN_PASSWORD` if desired.
+*(Optionally rotate or delete the old local dev `admin@admitai.local` account if sharing the same Atlas cluster for production.)*
+
+### Step 6 — Post-Deploy Live End-to-End Check
+Once live, share **only** your public Vercel URL (`https://<your-app>.vercel.app`) — never send passwords or `.env` values — to run end-to-end verification against the live site.

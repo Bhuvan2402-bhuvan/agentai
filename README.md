@@ -2,68 +2,119 @@
 
 Delivered by **YD Solution** (Final-Year Project).
 
-AdmitAI is a full-stack graduate admission estimation web application featuring:
-- Seven cross-validated regression models (Linear Regression, Decision Tree, Random Forest, KNN, SVR, LASSO, and TensorFlow/Keras ANN) selected strictly by 5-fold CV RMSE on the real dataset.
-- Model-agnostic **SHAP** explanations (individual + overall importance) for the serving model.
-- Local, transparent, rule-based **SOP Analyzer** returning an advisory rating (`1.0`–`5.0` in `0.5` steps), strengths, weaknesses, and suggestions.
-- Separate CSV-backed **Official Exam Cutoff Checker** for EAMCET/EAPCET, NEET, and PGCET (never uses the ML model; never fabricates missing records).
-- JWT authentication with bcrypt password hashing, user profiles, prediction history, client-side PDF report generation backed by persisted report snapshots, model comparison page, and an admin console.
+AdmitAI is a full-stack graduate admission estimation portal combining:
+- Seven cross-validated regression models (`Linear Regression`, `Decision Tree`, `Random Forest`, `KNN`, `SVR`, `LASSO`, and TensorFlow/Keras `ANN`) trained on the real 500-row `Admission_Predict_Ver1.1.csv` dataset and selected strictly by 5-fold CV RMSE.
+- **Model-agnostic SHAP** explanations (individual + overall feature importance) for the serving model (**`LASSO`**, `alpha=0.0005`, 5-fold CV RMSE `0.060009`, test R² `0.819044`).
+- Local, transparent rule-based **SOP Analyzer** with minimum length caps (`<150w → max 2.0`, `150–249w → max 3.0`, `250–349w → max 3.5`) returning an **advisory** `1.0–5.0` rating in `0.5` steps.
+- Separate CSV-backed **Official Exam Cutoff Checker** for EAMCET/EAPCET, NEET, and PGCET (returns `"Official data not available"` whenever verified official records are absent — never uses the ML model or fabricated rows).
+- JWT authentication (`HS256` + bcrypt), role-based access control, prediction/SOP history, persisted report snapshots with client-side PDF export (including vector diverging SHAP bar charts), admin console, and Express-to-FastAPI shared-secret authentication (`X-Internal-API-Key`).
 
 ## Architecture
-`Browser (React + Recharts + plain CSS)` → `Express API + MongoDB/Mongoose` → `FastAPI ML Service`
-
+```text
+Browser (React + Vite + Recharts + plain CSS)
+   └──► Express API + MongoDB/Mongoose (JWT auth, validation, rate limits)
+           └──► FastAPI ML Service (X-Internal-API-Key required)
+```
 The browser communicates **only** with Express.
 
-## Directory Structure
-- `frontend/` — React (Vite), Recharts, plain modern CSS, jsPDF report exporter
-- `backend/` — Node.js, Express, JWT, Zod validation, Mongoose models, FastAPI gateway
+## Repository Structure
+- `frontend/` — React 18 (Vite), Recharts, jsPDF + jsPDF-AutoTable, plain CSS, `vercel.json`
+- `backend/` — Node.js, Express, Mongoose, Zod validation, JWT auth, FastAPI gateway
 - `ml_service/`
-  - `data/` — place real `Admission_Predict_Ver1.1.csv` here
-  - `data/cutoffs/` — place verified official exam cutoff CSVs here
+  - `data/` — real `Admission_Predict_Ver1.1.csv` (and `cutoffs/` for verified official exam CSVs)
   - `training/` — `train_models.py`, `verify_saved_models.py`, `AdmitAI_Training.ipynb`
-  - `saved_models/` — trained models, `scaler.joblib`, `model_metadata.json`, `best_model_info.txt`
-  - `outputs/` — `model_comparison.csv`, `model_comparison.png`, EDA charts & summary
-  - `sop/` — local rule-based SOP analyzer
-  - `exams/` — official exam cutoff CSV lookup
-  - `app/` — FastAPI app (`/health`, `/predict`, `/explain`, `/sop`, `/exams/check`, `/models`)
+  - `saved_models/` — all 7 trained models, `scaler.joblib`, `model_metadata.json`, `best_model_info.txt`, SHAP background & global importance
+  - `outputs/` — `model_comparison.csv`, `model_comparison.png`, EDA charts & `eda_summary.json`
+  - `sop/` — local rule-based SOP analyzer with length caps
+  - `exams/` — official CSV cutoff lookup
+  - `app/` — FastAPI microservice (`/health`, `/predict`, `/explain`, `/sop`, `/exams/*`, `/models`)
+  - `requirements.txt` (full training) & `requirements-serve.txt` (slim serving, no TensorFlow)
   - `tests/` — pytest unit & smoke tests
-- `documentation/` — final handover documents
+- `documentation/` — docs, research paper draft, PPTX deck, Postman collection, deployment guide, screenshots
+- `render.yaml` — Render free-tier Blueprint (`admitai-ml` + `admitai-api`)
 
-## Quick Start (Local)
+---
 
-### 1. Environment Variables
-Copy `.env.example` to `.env` and fill in strong secrets (`JWT_SECRET`, `MONGODB_URI`, optional admin seed vars).
+## Local Setup (Tested from a Fresh Clone)
 
-### 2. Python ML Service (Python 3.10–3.12)
+### Prerequisites
+- **Node.js** 18+ (tested on v26.13.0)
+- **Python** 3.10–3.12 (tested on 3.11.15; use 3.10–3.12 for TensorFlow training)
+- **MongoDB** local instance or **MongoDB Atlas** free cluster URI
+
+### 1. Clone & Configure `.env`
 ```powershell
-# Using the existing venv at ml_service/.venv
-.\ml_service\.venv\Scripts\python.exe -m pip install -r ml_service/requirements.txt
+git clone <your-private-repo-url> admitai
+cd admitai
+Copy-Item .env.example .env
+```
+Edit root `.env` and fill in:
+```powershell
+# Generate strong random secrets locally:
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"   # JWT_SECRET
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # ML_SERVICE_API_KEY
+```
+Set `MONGODB_URI`, `JWT_SECRET`, `ML_SERVICE_API_KEY`, `ML_REQUIRE_API_KEY=true`, and (optional) `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` (min 8 chars). **Never commit `.env`.**
 
-# Place real dataset at ml_service/data/Admission_Predict_Ver1.1.csv, then train:
-.\ml_service\.venv\Scripts\python.exe ml_service/training/train_models.py
+### 2. Python ML Service
+For **serving** the already-trained `LASSO` model (slim, no TensorFlow, ~210 MB RSS):
+```powershell
+python -m venv ml_service\.venv
+.\ml_service\.venv\Scripts\python.exe -m pip install -r ml_service\requirements-serve.txt
+```
+*(To retrain all 7 models including the Keras ANN, install `ml_service\requirements.txt` instead and run `.\ml_service\.venv\Scripts\python.exe ml_service\training\train_models.py`.)*
 
-# Fresh-process reload verification & exact CSV print:
-.\ml_service\.venv\Scripts\python.exe ml_service/training/verify_saved_models.py
+Verify saved artifacts in a fresh process (prints `model_comparison.csv` verbatim):
+```powershell
+.\ml_service\.venv\Scripts\python.exe ml_service\training\verify_saved_models.py
+```
 
-# Start FastAPI:
+Start FastAPI:
+```powershell
 .\ml_service\.venv\Scripts\python.exe -m uvicorn ml_service.app.main:app --host 127.0.0.1 --port 8000
 ```
 
 ### 3. Express Backend
 ```powershell
 cd backend
-npm install
-npm run seed:admin   # optional: requires SEED_ADMIN_* vars in .env
-npm run dev
+npm ci
+npm test                 # runs Zod validator unit tests
+npm run seed:admin       # optional: creates/updates admin from .env
+npm start                # runs on http://localhost:5000
 ```
 
 ### 4. React Frontend
 ```powershell
 cd frontend
-npm install
-npm run dev
+npm ci
+npm run build            # verifies production build
+npm run dev              # runs on http://localhost:5173
 ```
-Open `http://localhost:5173`.
 
-## Disclaimer
-Outputs represent an **estimated chance of admit** for guidance only — not a calibrated probability or a guarantee of admission. Exam cutoff checks return **"Official data not available"** whenever no verified official CSV row matches the query.
+### 5. Running Tests
+```powershell
+# Backend unit tests
+cd backend; npm test
+
+# Python ML/SOP/Exam/API tests (full venv required for Keras smoke test)
+.\ml_service\.venv\Scripts\python.exe -m pytest ml_service\tests -v
+```
+
+### 6. Postman Collection
+Import both files from `documentation/`:
+- `documentation/AdmitAI.postman_collection.json` (9 folders, 23 requests; auto-captures `token`, `predictionId`, `sopAnalysisId`, `reportId`)
+- `documentation/AdmitAI.postman_environment.example.json` (set `userPassword` locally in Postman)
+
+---
+
+## Documentation & Handover
+- [Project Documentation](documentation/PROJECT_DOCUMENTATION.md)
+- [Research Paper Draft](documentation/RESEARCH_PAPER_DRAFT.md)
+- [Presentation Outline](documentation/PRESENTATION_OUTLINE.md) & `documentation/AdmitAI_Presentation.pptx`
+- [Deployment Guide (Vercel, Render, Atlas)](documentation/DEPLOYMENT.md)
+
+## Known Limitations & Disclaimer
+- Outputs are reported as an **estimated chance of admit** for guidance only — **not** calibrated probabilities or admission guarantees.
+- Trained on a **500-row** historical dataset (`Admission_Predict_Ver1.1.csv`); generalization outside similar applicant profiles is limited.
+- Local rule-based SOP scoring checks length, structure, and keyword cues with length caps, but can still be gamed by long keyword-heavy text and does not assess prose quality.
+- No official cutoff CSV files are currently bundled for EAMCET/EAPCET, NEET, or PGCET; the exam checker displays **"Official data not available"** until verified official CSVs are supplied.
