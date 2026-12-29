@@ -10,7 +10,7 @@ PowerPoint file: **`documentation/AdmitAI_Presentation.pptx`**
 6. **Model Benchmark Results** — Exact comparison table + embedded `model_comparison.png`; **`LASSO` (`alpha=0.0005`) selected** (`CV RMSE 0.060009`, `Test R² 0.819044`).
 7. **SHAP Explainability (Strong vs. Weak Profiles)** — Embedded `05_results_strong.png` (`82.27%`) & `06_results_weak_negative_shap.png` (`37.60%`, negative red bars).
 8. **SOP Analyzer & Length Caps** — Local rule-based scoring, explicit caps (`<150w → 2.0`, `150–249w → 3.0`, `250–349w → 3.5`) + embedded `04_sop_capped.png`.
-9. **Exam Cutoff Checker (Built — No Data Loaded)** — Separate CSV-only lookup built for EAMCET/EAPCET, NEET, and PGCET; **no official cutoff data loaded** (no results or coverage claimed); displays *"Official data not available"*.
+9. **Official Exam Cutoff Checker (Partial Official Coverage)** — Separate CSV-only lookup loaded with **144 verified AP EAPCET (BiPC) 2024 Final-round pharmacy rows** across 4 colleges (linked to official APSCHE PDF); EAMCET, NEET, PGCET, and engineering return *"Official data not available"*.
 10. **PDF Reports & Admin Console** — Native vector diverging SHAP charts inside downloaded PDFs + embedded `07_admin_dashboard.png`.
 11. **Security, Performance & Verification** — Shared secret `401` check, `26/26` RBAC/isolation checks, `12/12` `agent-browser` flows (`0` console errors), `209.9 MB RSS` slim serving venv.
-12. **Limitations, Future Work & Conclusion** — 500-row dataset, uncalibrated estimate, SOP gaming risk, exam checker has no official data loaded; **Future work:** load verified official exam cutoff CSVs; Vercel + Render + Atlas readiness & verified references.
+12. **Limitations, Future Work & Conclusion** — 500-row dataset, uncalibrated estimate, SOP gaming risk, partial cutoff coverage (144 EAPCET BiPC 2024 rows); **Future work:** expand to engineering, EAMCET, NEET, PGCET CSVs; Vercel + Render + Atlas readiness & verified references.

@@ -33,7 +33,7 @@ flowchart LR
 | ML Training Pipeline | `ml_service/training/train_models.py` | Loads real `Admission_Predict_Ver1.1.csv`, strips header whitespace, drops `Serial No.`, runs EDA, 80/20 split (`seed=42`), leak-free `StandardScaler` inside CV, tunes 7 models, saves all artifacts + `AdmitAI_Training.ipynb`. |
 | FastAPI Serving App | `ml_service/app/` | Endpoints `/health` (public minimal liveness), `/predict`, `/explain`, `/sop`, `/exams/meta`, `/exams/check`, `/models`, and allowlisted `/models/charts/{chart_name}` protected by constant-time `X-Internal-API-Key`. |
 | SOP Analyzer | `ml_service/sop/analyzer.py` | Local, deterministic rule-based evaluator for length, structure, and completeness with minimum length caps (`<150w → max 2.0`, `150–249w → max 3.0`, `250–349w → max 3.5`). Advisory only. |
-| Exam Cutoff Checker | `ml_service/exams/checker.py` | Separate CSV lookup module built for EAMCET/EAPCET, NEET, and PGCET. **No official cutoff data is loaded** (no lookup results or coverage claimed); returns `"Official data not available"` and never uses ML or fabricated rows. |
+| Exam Cutoff Checker | `ml_service/exams/checker.py` | Separate CSV lookup loaded with **144 verified AP EAPCET (BiPC) 2024 Final-round pharmacy records** (`ap_eapcet_bipc_2024_final.csv`, 4 institutions, 2 courses, 9 categories, 2 genders, official APSCHE PDF source URL). Returns `"Official data not available"` for unloaded exams (EAMCET, NEET, PGCET, engineering); never uses ML or fabricated rows. |
 
 ---
 
@@ -100,11 +100,11 @@ Best hyperparameters: `LASSO {"alpha": 0.0005}`, `Linear Regression {"fit_interc
 1. **Small dataset (500 rows):** `Admission_Predict_Ver1.1.csv` contains 500 historical entries; predictions may generalize poorly to underrepresented programs, scales, or recent admissions cycles.
 2. **Uncalibrated estimate:** Regression outputs are clipped to `[0, 1]` and displayed as *"estimated chance of admit"* — they are **not** calibrated probabilities or guarantees of admission.
 3. **Rule-based SOP scoring can still be gamed:** Length caps (`<150w → 2.0`, `150–249w → 3.0`, `250–349w → 3.5`) stop short keyword-stuffed essays from inflating ratings, but longer keyword-rich drafts can still score highly without strong prose, originality, or narrative coherence.
-4. **Exam cutoff checker — no data loaded:** The lookup module for EAMCET/EAPCET, NEET, and PGCET is implemented and verified for safe empty-state behavior only. **Zero official cutoff records are loaded**, and no cutoff results or exam coverage are claimed. The UI displays `"Official data not available"`.
+4. **Partial exam cutoff coverage:** Currently loaded with **144 official AP EAPCET (BiPC) 2024 Final-round pharmacy rows** (`4` institutions: Chalapathi, Hindu College of Pharmacy, Nirmala Coll. of Pharm, Vignan Pharmacy College; `2` courses: `Pharm.D (PDB)`, `B.Pharmacy (PHB)`; `9` categories × `2` genders; source PDF on `eapcet-sche.aptonline.in`). **Not loaded yet:** AP EAPCET engineering/MPC, TS EAMCET, NEET, and PGCET — queries for those return `"Official data not available"`.
 5. **Cold starts on free hosting:** Render free tier sleeps after 15 minutes idle (~50–60s wake-up), handled via extended timeouts, GET retry, and UI waking-up banners.
 
 ### Future Work
-- **Load verified official exam cutoff data:** Source, validate, and ingest official government/counselling CSV cutoff records for EAMCET/EAPCET, NEET, and PGCET (with verified source URLs) into the exam cutoff checker.
+- **Expand official exam cutoff coverage:** Source, validate, and ingest verified official CSV cutoff records for AP EAPCET engineering/MPC, EAMCET, NEET, PGCET, and additional colleges/years (with official source URLs).
 - Expand graduate admission modeling with larger multi-year datasets and explicit probability calibration.
 - Replace or augment rule-based SOP heuristics with privacy-preserving NLP evaluation.
 

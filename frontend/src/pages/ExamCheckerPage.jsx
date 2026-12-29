@@ -40,6 +40,7 @@ export default function ExamCheckerPage() {
         gender: form.gender || null,
         round: form.round || null,
         year: form.year === "" ? null : Number(form.year),
+        limit: 200,
       };
       const res = await api.checkExams(payload);
       setResult(res);
@@ -62,12 +63,22 @@ export default function ExamCheckerPage() {
         <span className="badge badge-navy">Official CSV Lookup Only</span>
       </div>
 
-      {meta && !meta.has_official_data && (
-        <div className="notice notice-warning">
-          <strong>Official data not available.</strong> Official counselling cutoff records for
-          EAMCET/EAPCET, NEET, and PGCET have not been published here yet. No estimated or mock
-          cutoffs are shown.
+      {meta && meta.has_official_data ? (
+        <div className="notice notice-info">
+          <strong>Official cutoff coverage:</strong>{" "}
+          {meta.total_records} verified official record(s) loaded for{" "}
+          <strong>{(meta.exams_available || []).join(", ")}</strong>
+          {meta.years?.length ? ` (${meta.years.join(", ")})` : ""}. Queries for exams or filters
+          without published data display <em>&ldquo;Official data not available&rdquo;</em>.
         </div>
+      ) : (
+        meta && (
+          <div className="notice notice-warning">
+            <strong>Official data not available.</strong> Official counselling cutoff records for
+            EAMCET/EAPCET, NEET, and PGCET have not been published here yet. No estimated or mock
+            cutoffs are shown.
+          </div>
+        )
       )}
 
       {error && <div className="notice notice-danger">{error}</div>}

@@ -14,8 +14,7 @@ export default function LandingPage() {
           <p className="page-subtitle" style={{ marginBottom: "1.35rem", fontSize: "1rem" }}>
             AdmitAI combines seven cross-validated regression models, model-agnostic SHAP
             explanations, a local rule-based Statement of Purpose reviewer, and a separate
-            cutoff lookup module for EAMCET/EAPCET, NEET, and PGCET (official cutoff data
-            is not loaded yet).
+            official cutoff lookup (144 AP EAPCET BiPC 2024 pharmacy rows loaded; other exams pending).
           </p>
           <div className="row">
             <Link to={user ? "/predictor" : "/register"} className="btn btn-primary">
@@ -43,7 +42,7 @@ export default function LandingPage() {
             </li>
             <li>
               <CheckCircle2 size={17} color="#1d6b43" style={{ flexShrink: 0, marginTop: 2 }} />
-              <span>Exam cutoff checker is built for verified official CSVs only — no data is loaded yet, and no estimates are shown.</span>
+              <span>Exam cutoff checker reads verified official CSVs only (144 AP EAPCET BiPC 2024 pharmacy rows; no estimates shown).</span>
             </li>
           </ul>
         </aside>
@@ -73,9 +72,9 @@ export default function LandingPage() {
         </div>
         <div className="card">
           <ShieldCheck size={22} color="#14284b" />
-          <h3 style={{ marginTop: "0.65rem" }}>Exam Cutoff Checker (Data Pending)</h3>
+          <h3 style={{ marginTop: "0.65rem" }}>Exam Cutoff Checker</h3>
           <p className="field-hint" style={{ fontSize: "0.88rem", margin: 0 }}>
-            Lookup module built for EAMCET/EAPCET, NEET, and PGCET. No official cutoff records are loaded yet.
+            144 official AP EAPCET BiPC 2024 pharmacy rows loaded (4 colleges). EAMCET, NEET, and PGCET data pending.
           </p>
         </div>
       </section>
