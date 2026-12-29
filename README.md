@@ -6,7 +6,7 @@ AdmitAI is a full-stack graduate admission estimation portal combining:
 - Seven cross-validated regression models (`Linear Regression`, `Decision Tree`, `Random Forest`, `KNN`, `SVR`, `LASSO`, and TensorFlow/Keras `ANN`) trained on the real 500-row `Admission_Predict_Ver1.1.csv` dataset and selected strictly by 5-fold CV RMSE.
 - **Model-agnostic SHAP** explanations (individual + overall feature importance) for the serving model (**`LASSO`**, `alpha=0.0005`, 5-fold CV RMSE `0.060009`, test R² `0.819044`).
 - Local, transparent rule-based **SOP Analyzer** with minimum length caps (`<150w → max 2.0`, `150–249w → max 3.0`, `250–349w → max 3.5`) returning an **advisory** `1.0–5.0` rating in `0.5` steps.
-- Separate CSV-backed **Official Exam Cutoff Checker** for EAMCET/EAPCET, NEET, and PGCET (returns `"Official data not available"` whenever verified official records are absent — never uses the ML model or fabricated rows).
+- Separate CSV-backed **Exam Cutoff Checker** module built for EAMCET/EAPCET, NEET, and PGCET (**no official cutoff data is loaded yet**; displays `"Official data not available"` — never uses the ML model or fabricated rows).
 - JWT authentication (`HS256` + bcrypt), role-based access control, prediction/SOP history, persisted report snapshots with client-side PDF export (including vector diverging SHAP bar charts), admin console, and Express-to-FastAPI shared-secret authentication (`X-Internal-API-Key`).
 
 ## Architecture
@@ -117,4 +117,4 @@ Import both files from `documentation/`:
 - Outputs are reported as an **estimated chance of admit** for guidance only — **not** calibrated probabilities or admission guarantees.
 - Trained on a **500-row** historical dataset (`Admission_Predict_Ver1.1.csv`); generalization outside similar applicant profiles is limited.
 - Local rule-based SOP scoring checks length, structure, and keyword cues with length caps, but can still be gamed by long keyword-heavy text and does not assess prose quality.
-- No official cutoff CSV files are currently bundled for EAMCET/EAPCET, NEET, or PGCET; the exam checker displays **"Official data not available"** until verified official CSVs are supplied.
+- No official cutoff CSV files are bundled for EAMCET/EAPCET, NEET, or PGCET. The exam checker module is built and verified for empty-state handling only (displaying **"Official data not available"**); ingesting verified official cutoff data is future work.
